@@ -47,7 +47,7 @@ Then reload the browser. The build runs in a Node 16 container because the Grunt
 
 Some files don't need a rebuild:
 - `app/router.js` is loaded on its own.
-- View templates (`app/views/*.php`) are fetched at runtime.
+- View templates (the `.php` files in the subfolders of `app/views/`) are fetched at runtime.
 
 ## Configuration
 
