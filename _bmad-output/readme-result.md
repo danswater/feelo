@@ -25,7 +25,7 @@ Changed: `README.md` (rewritten from a title-only file), `docs/screenshot.png` (
 | Scope: pointers | README.md:67-70 | link check | `AGENTS.md`, `docs/screenshot.png` resolve |
 | AC: clean checkout shows the feed after a demo login | README.md:7-24 | headless Chromium on the clean-clone stack, admin and maya | `#!/main/activity-feed`, 10 items, 0 page errors, post images load from `/services/public/seed/` |
 | AC: frontend steps regenerate the bundle and the change shows | README.md:38-46 | see the frontend row | PASS |
-| AC: screenshot renders on GitHub | README.md:5 | — | NOT VERIFIED: needs the branch pushed |
+| AC: screenshot renders on GitHub | README.md:5 | `curl` raw.githubusercontent.com `docs/4-readme/docs/screenshot.png`; GitHub API rendered README HTML | 200 `image/png` (97,328 B); rendered README contains `<img src="docs/screenshot.png">` |
 | AC: commands and facts match current config | whole README | independent review against docker-compose.yml, .env.example, AGENTS.md and the files they cite | no mismatches |
 | Out of scope untouched | — | `git diff --stat 1751436` | README.md + docs/screenshot.png only |
 
