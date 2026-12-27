@@ -3,3 +3,9 @@ node_modules/
 index.php
 .env
 services/public/
+
+# BMad / Claude Code installed tooling (restored from skills-lock.json)
+.claude/skills/
+_bmad/method/
+_bmad/scripts/
+_bmad/render/
