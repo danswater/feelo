@@ -1,5 +1,5 @@
 <li>
-    <a ui-sref="main.profile({ username: data.User.username })"><img class="userImage circle" src="http://yamba.rocks/services/{{ data.User.storage_path }}" /></a>
+    <a ui-sref="main.profile({ username: data.User.username })"><img class="userImage circle" ng-src="{{ data.User.storage_path | ybImagePath }}" /></a>
     
     <h3><a ui-sref="main.profile({ username: data.User.username })" class="followUsername">{{ data.User.username }}</a></h3>
     

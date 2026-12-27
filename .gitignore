@@ -1,3 +1,5 @@
 app/concat/
 node_modules/
 index.php
+.env
+services/public/

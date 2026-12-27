@@ -73,15 +73,7 @@ class Api_ActivityFeedController extends Zend_Rest_Controller {
 		$user_id = $user->getIdentity();
 		$offset = $this->_getParam ( 'offset', null );
 		
-		$db_host = 'localhost';
-		$db_user = 'root';
-		$db_pass = '15under15';
-		$db_schema = 'yambai';
-		
-		// Create connection
-		$con = mysql_connect($db_host,$db_user,$db_pass);
-		
-		$conn = mysql_select_db($db_schema, $con);
+		$con = Api_Library_Db::connect();
 		
 		// Check connection
 		if (mysqli_connect_errno($con)){
@@ -92,12 +84,12 @@ class Api_ActivityFeedController extends Zend_Rest_Controller {
 		
 		if ($circle_id != "" && $circle_id > 0) {
 			
-			$statement_fetch_circle_members_id = "SELECT user_id FROM yambai.engine4_whmedia_circleitems
+			$statement_fetch_circle_members_id = "SELECT user_id FROM engine4_whmedia_circleitems
 			WHERE circle_id = $circle_id";
 			
 		} else {
 			
-			$statement_fetch_circle_members_id = "SELECT user_id FROM yambai.engine4_whmedia_follow
+			$statement_fetch_circle_members_id = "SELECT user_id FROM engine4_whmedia_follow
 			WHERE follower_id = $user_id ";
 			$membersList = $user_id;
 			

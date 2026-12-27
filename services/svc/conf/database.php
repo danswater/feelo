@@ -1,9 +1,13 @@
 <?php
 
-$db_host = 'localhost';
-$db_user = 'wazzup';
-$db_pass = 'wpk8xndzawae+';
-$db_schema = 'wazzup';
+// Same DB_* environment variables as services/application/settings/database.php.
+$db_host = getenv('DB_HOST') ?: 'localhost';
+if (getenv('DB_PORT')) {
+	$db_host .= ':' . getenv('DB_PORT');
+}
+$db_user = getenv('DB_USER') ?: 'root';
+$db_pass = getenv('DB_PASSWORD') ?: '';
+$db_schema = getenv('DB_NAME') ?: 'feelo';
 
 // Create connection
 $con = mysql_connect($db_host,$db_user,$db_pass);

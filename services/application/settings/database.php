@@ -1,26 +1,13 @@
 <?php defined('_ENGINE') or die('Access Denied');
 
-$productionHost     = getenv( 'OPENSHIFT_MYSQL_DB_HOST' );
-$productionPort     = getenv( 'OPENSHIFT_MYSQL_DB_PORT' );
-$productionUser     = getenv( 'OPENSHIFT_MYSQL_DB_USERNAME' );
-$productionPassword = getenv( 'OPENSHIFT_MYSQL_DB_PASSWORD' );
+$host     = getenv( 'DB_HOST' ) ?: 'localhost';
+$port     = getenv( 'DB_PORT' );
+$db       = getenv( 'DB_NAME' ) ?: 'feelo';
+$username = getenv( 'DB_USER' ) ?: 'root';
+$password = getenv( 'DB_PASSWORD' ) ?: '';
 
-$host = 'localhost';
-$db   = 'feelo';
-
-if ( !empty( $productionHost ) ) {
-  $host = $productionHost .':'. $productionPort;
-  $db   = 'feelo';
-}
-
-$username = 'root';
-if ( !empty( $productionUser ) ) {
-  $username = $productionUser;
-}
-
-$password = '15feelo15';
-if ( !empty( $productionPassword ) ) {
-  $password = $productionPassword;
+if ( !empty( $port ) ) {
+  $host = $host . ':' . $port;
 }
 
 return array (
