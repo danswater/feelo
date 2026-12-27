@@ -1,0 +1,6 @@
+# Team overrides for bmad-code-review. Sparse: only changed fields.
+
+[workflow]
+persistent_facts = [
+  "PR targets in danswater/feelo: the team pre-approves posting. After triage, post the findings without asking, as one GitHub review with `gh api repos/danswater/feelo/pulls/<N>/reviews`. Use event `COMMENT` (never APPROVE or REQUEST_CHANGES), one inline comment per finding at its head-commit line, and a summary body with the headline counts, decision-needed options and deferred items. Leave out internal IDs and rejected items. Keep the PR's code untouched unless the user asks for fixes.",
+]

@@ -3,4 +3,5 @@
 [agent]
 persistent_facts = [
   "GitHub issue first. Before editing any code for BUILD, ORCHESTRATE, REFACTOR, SIMPLIFY, DEBUG or TEST, make sure the work has a GitHub issue in danswater/feelo. If the user, spec or ticket names one (#N or a URL), reuse it after checking it with `gh issue view N`. Otherwise create one with `gh issue create --repo danswater/feelo`: an imperative title, and a body with the intent, acceptance checks and what is out of scope. Show the issue URL, then start. Name the branch `<type>/<N>-<slug>` (for example `fix/12-stale-login-cookie`), put `#N` in every commit message, record `issue: <URL>` in the result file, and end the PR body with `Closes #N`. If `gh` fails, stop and report the error; never build without an issue.",
+  "Review every PR. After you open or update a pull request, run the `bmad-code-review` skill on it at medium level before you report the work done. Post its findings to the PR as comments, as the code review rules say. Then link the review in your report.",
 ]
