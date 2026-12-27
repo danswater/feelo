@@ -5,7 +5,14 @@ Regenerate after editing: python3 docker/seed/gen_seed_data.py > docker/db/seed-
 """
 import sys
 
-users = [  # id, username, displayname, email
+# Data below uses logical ids: 1 = admin, 2..7 = demo users. uid() maps them to
+# real user_ids 1, 3..8: Api2 featured queries hardcode poster_id IN (1,2) as
+# admins (Api2/Model/DbTable/Projects.php), so no demo user may be user 2.
+def uid(n):
+    return n if n == 1 else n + 1
+
+
+users = [  # logical id, username, displayname, email
     (2, "maya", "Maya Reyes", "maya@example.com"),
     (3, "leo", "Leo Cruz", "leo@example.com"),
     (4, "aiko", "Aiko Tanaka", "aiko@example.com"),
@@ -70,20 +77,21 @@ out = []
 w = out.append
 w("-- Local demo content: 6 users, 18 photo posts, follows, likes, comments,")
 w("-- hashtags. Generated; loaded by init.sh after the admin login exists.")
-w("-- Images live in docker/seed/media, mounted at services/public/seed.")
+w("-- Images live in docker/seed/media, copied to services/public/seed at web start.")
 w("-- Every seeded user's password is 'password'.")
 w("")
 w("SET @secret = (SELECT value FROM engine4_core_settings WHERE name = 'core.secret');")
 w("SET @salt = '1234567';")
 w("")
 
-# Avatars: main file 1..7 (user n -> file n), thumb.profile child 11..17.
+# Avatars: main file id = user_id, thumb.profile child = user_id + 10.
 w("-- Profile photos: a main file plus the thumb.profile child the API reads.")
 rows = []
-for uid in range(1, 8):
-    p = q(f"public/seed/avatars/avatar-{uid}.jpg")
-    rows.append(f"  ({uid}, NULL, NULL, 'user', {uid}, {uid}, NOW(), NOW(), {p}, 'jpg', 'avatar-{uid}.jpg', 'image', 'jpeg', 0, '')")
-    rows.append(f"  ({uid + 10}, {uid}, 'thumb.profile', 'user', {uid}, {uid}, NOW(), NOW(), {p}, 'jpg', 'avatar-{uid}.jpg', 'image', 'jpeg', 0, '')")
+for n in range(1, 8):
+    u = uid(n)
+    p = q(f"public/seed/avatars/avatar-{n}.jpg")
+    rows.append(f"  ({u}, NULL, NULL, 'user', {u}, {u}, NOW(), NOW(), {p}, 'jpg', 'avatar-{n}.jpg', 'image', 'jpeg', 0, '')")
+    rows.append(f"  ({u + 10}, {u}, 'thumb.profile', 'user', {u}, {u}, NOW(), NOW(), {p}, 'jpg', 'avatar-{n}.jpg', 'image', 'jpeg', 0, '')")
 w("INSERT INTO engine4_storage_files")
 w("  (file_id, parent_file_id, type, parent_type, parent_id, user_id, creation_date, modified_date, storage_path, extension, name, mime_major, mime_minor, size, hash)")
 w("VALUES\n" + ",\n".join(rows) + ";")
@@ -92,20 +100,30 @@ w("")
 w("INSERT INTO engine4_users")
 w("  (user_id, email, username, displayname, password, salt, photo_id, level_id, enabled, verified, approved, creation_date, creation_ip, modified_date)")
 w("VALUES\n" + ",\n".join(
-    f"  ({uid}, {q(email)}, {q(un)}, {q(dn)}, MD5(CONCAT(@secret, 'password', @salt)), @salt, {uid}, 4, 1, 1, 1, NOW() - INTERVAL 30 DAY, 0, NOW())"
-    for uid, un, dn, email in users) + ";")
+    f"  ({uid(n)}, {q(email)}, {q(un)}, {q(dn)}, MD5(CONCAT(@secret, 'password', @salt)), @salt, {uid(n)}, 4, 1, 1, 1, NOW() - INTERVAL 30 DAY, 0, NOW())"
+    for n, un, dn, email in users) + ";")
 w("UPDATE engine4_users SET photo_id = 1 WHERE user_id = 1;")
+# User_Model_User::_postInsert() writes these on a normal signup; raw INSERTs skip
+# it, and without them every demo profile is private (follows become requests).
+# Admin's rows come from User/settings/my.sql.
+w("INSERT INTO engine4_authorization_allow (resource_type, resource_id, action, role, value)")
+w("VALUES\n" + ",\n".join(
+    f"  ('user', {uid(n)}, '{a}', '{r}', 1)"
+    for n, *_ in users for a in ("view", "comment")
+    for r in ("member", "network", "registered", "everyone")) + ";")
 w("")
 
-w("-- Posts. Each has one media row (cover_file_id) and one 'original' image file.")
+w("-- Posts. Each has one media row (cover_file_id) and, as Whmedia_Api_Core creates")
+w("-- them, a main image file (type NULL) plus its 'original' child.")
 proj, media, files, stream = [], [], [], []
 for i, (owner, title, desc, _tags, days) in enumerate(posts, 1):
     when = f"NOW() - INTERVAL {days} DAY"
-    proj.append(f"  ({i}, {owner}, 1, {q(title)}, {q(desc)}, {when}, {(i * 37) % 250 + 12}, 'user', 1, NULL, 1)")
+    proj.append(f"  ({i}, {uid(owner)}, 1, {q(title)}, {q(desc)}, {when}, {(i * 37) % 250 + 12}, 'user', 1, NULL, 1)")
     media.append(f"  ({i}, {q(title)}, '', {i}, NULL, 0, {when}, '')")
     p = q(f"public/seed/posts/post-{i:02d}.jpg")
-    files.append(f"  ({100 + i}, NULL, 'original', 'whmedia_media', {i}, {owner}, {when}, {when}, {p}, 'jpg', 'post-{i:02d}.jpg', 'image', 'jpeg', 0, '')")
-    stream.append(f"  ({owner}, {i}, {when})")
+    files.append(f"  ({100 + i}, NULL, NULL, 'whmedia_media', {i}, {uid(owner)}, {when}, {when}, {p}, 'jpg', 'post-{i:02d}.jpg', 'image', 'jpeg', 0, '')")
+    files.append(f"  ({200 + i}, {100 + i}, 'original', 'whmedia_media', {i}, {uid(owner)}, {when}, {when}, {p}, 'jpg', 'post-{i:02d}.jpg', 'image', 'jpeg', 0, '')")
+    stream.append(f"  ({uid(owner)}, {i}, {when})")
 w("INSERT INTO engine4_whmedia_projects")
 w("  (project_id, user_id, category_id, title, description, creation_date, project_views, owner_type, search, cover_file_id, is_published)")
 w("VALUES\n" + ",\n".join(proj) + ";")
@@ -120,19 +138,23 @@ w("VALUES\n" + ",\n".join(stream) + ";")
 w("")
 
 w("INSERT INTO engine4_whmedia_follow (user_id, follower_id, creation_date)")
-w("VALUES\n" + ",\n".join(f"  ({followed}, {follower}, NOW() - INTERVAL 20 DAY)" for follower, followed in follows) + ";")
+w("VALUES\n" + ",\n".join(f"  ({uid(followed)}, {uid(follower)}, NOW() - INTERVAL 20 DAY)" for follower, followed in follows) + ";")
 w("")
 
 w("INSERT INTO engine4_core_likes (resource_type, resource_id, poster_type, poster_id)")
 w("VALUES\n" + ",\n".join(
-    f"  ('whmedia_project', {pid}, 'user', {u})" for pid, us in likes.items() for u in us) + ";")
+    f"  ('whmedia_project', {pid}, 'user', {uid(u)})" for pid, us in likes.items() for u in us) + ";")
 w("")
 
+# Whcomments keeps ONE nested set over the whole table (new roots go at MAX(rt)+1,
+# replies shift lt/rt table-wide), so lt/rt must not restart per post.
 crow = []
+lt = 1
 for pid, cs in comments.items():
     days = posts[pid - 1][4]
     for k, (poster, body) in enumerate(cs):
-        crow.append(f"  (NULL, 'whmedia_project', {pid}, 'user', {poster}, {q(body)}, NOW() - INTERVAL {days} DAY + INTERVAL {k + 1} HOUR, 0, {2 * k + 1}, {2 * k + 2}, 0)")
+        crow.append(f"  (NULL, 'whmedia_project', {pid}, 'user', {uid(poster)}, {q(body)}, NOW() - INTERVAL {days} DAY + INTERVAL {k + 1} HOUR, 0, {lt}, {lt + 1}, 0)")
+        lt += 2
 w("INSERT INTO engine4_whcomments_comments (parent_id, resource_type, resource_id, poster_type, poster_id, body, creation_date, like_count, lt, rt, deleted)")
 w("VALUES\n" + ",\n".join(crow) + ";")
 for pid, cs in comments.items():
@@ -145,11 +167,11 @@ w("VALUES " + ", ".join(f"({q(t)})" for t in all_tags) + ";")
 tm = []
 for i, (owner, _t, _d, tags, days) in enumerate(posts, 1):
     for t in tags:
-        tm.append(f"  ('whmedia_project', {i}, 'user', {owner}, 'core_tag', (SELECT tag_id FROM engine4_core_tags WHERE text = {q(t)}), NOW() - INTERVAL {days} DAY)")
+        tm.append(f"  ('whmedia_project', {i}, 'user', {uid(owner)}, 'core_tag', (SELECT tag_id FROM engine4_core_tags WHERE text = {q(t)}), NOW() - INTERVAL {days} DAY)")
 w("INSERT INTO engine4_core_tagmaps (resource_type, resource_id, tagger_type, tagger_id, tag_type, tag_id, creation_date)")
 w("VALUES\n" + ",\n".join(tm) + ";")
 w("INSERT INTO engine4_whmedia_followhashtag (hashtag_id, follower_id)")
 w("VALUES\n" + ",\n".join(
-    f"  ((SELECT tag_id FROM engine4_core_tags WHERE text = {q(t)}), {u})" for u, t in tag_follows) + ";")
+    f"  ((SELECT tag_id FROM engine4_core_tags WHERE text = {q(t)}), {uid(u)})" for u, t in tag_follows) + ";")
 
 sys.stdout.write("\n".join(out) + "\n")

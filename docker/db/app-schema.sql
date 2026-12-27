@@ -18,3 +18,17 @@ CREATE TABLE IF NOT EXISTS engine4_whmedia_followhashtag (
   UNIQUE KEY hashtag_follower (hashtag_id, follower_id),
   KEY follower_id (follower_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- Mobile push device registrations. Api_Library_MobileNotifier reads it on
+-- every direct follow (and other notifications); empty locally, so no push is
+-- sent. Columns from Api/Model/DbTable/PushNotifications.php (register,
+-- unregister, getNotificationType); the primary key name is not referenced.
+CREATE TABLE IF NOT EXISTS engine4_api_pushnotifications (
+  pushnotification_id int(10) unsigned NOT NULL AUTO_INCREMENT,
+  user_id             int(10) unsigned NOT NULL,
+  device_id           varchar(255) NOT NULL,
+  type                varchar(16) NOT NULL,
+  unique_id           varchar(255) DEFAULT NULL,
+  PRIMARY KEY (pushnotification_id),
+  KEY user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;

@@ -2,11 +2,14 @@ services:
   web:
     build: docker/web
     ports:
-      - "8080:80"
+      # Loopback only: the seeded logins are public.
+      - "127.0.0.1:8080:80"
     volumes:
       - .:/var/www/html
-      # Seed images, at the storage paths docker/db/seed-data.sql records.
-      - ./docker/seed/media:/var/www/html/services/public/seed
+      # Seed images, read-only; entrypoint.sh copies them to services/public/seed
+      # (the storage paths docker/db/seed-data.sql records), so the app's chmod
+      # and file deletes never touch the tracked files.
+      - ./docker/seed/media:/seed-media:ro
     environment:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
