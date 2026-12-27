@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run by the mariadb entrypoint on first start (empty volume) only.
 # Builds a clean SocialEngine 4.2.x schema from the module install files and
-# seeds one login. The committed wazzup2day.sql dump is truncated and unusable.
+# seeds one login plus demo content. The committed wazzup2day.sql dump is truncated and unusable.
 
 set -euo pipefail
 
@@ -45,3 +45,6 @@ VALUES
    MD5(CONCAT((SELECT value FROM engine4_core_settings WHERE name = 'core.secret'), 'password', @salt)),
    @salt, 1, 1, 1, 1, NOW(), 0, NOW());
 SQL
+
+# Demo users, posts, follows, likes, comments and hashtags (needs user 1).
+seed /seed/seed-data.sql

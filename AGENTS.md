@@ -24,9 +24,11 @@ Social media-sharing app: an AngularJS 1.3 SPA (`index.php` + `app/`) talking th
 
 - First run: `cp .env.example .env`, then `docker compose up -d --build`. The app is served at http://localhost:8080/ (PHP 5.6 + Apache, MariaDB 10.3).
 - Local login: `admin@example.com` / `password`, seeded on first start.
+- Demo content (6 users `maya`, `leo`, `aiko`, `sam`, `nina`, `omar` at `<name>@example.com` / `password`; 18 posts with likes, comments, hashtags) comes from `docker/db/seed-data.sql`, images from `docker/seed/media/`. Edit `docker/seed/gen_seed_data.py` and regenerate the SQL; don't hand-edit it.
 - Reseed the DB: `docker compose down -v && docker compose up -d`. `docker/db/init.sh` runs only when the DB volume is empty.
 - After editing any JS under `app/` (except `app/router.js`), rebuild with `grunt concat uglify` and commit the regenerated `app/build/yamba.min.js` + `.map`; the page loads the bundle, not the sources.
 - Grunt is 0.4.x: needs a global `grunt-cli`. Plain `grunt` runs build then `watch` and never exits; use `grunt concat uglify` for a one-shot build.
+- grunt-contrib-uglify 0.8 fails to load on current Node (`Cannot find module '_stream_transform'`). Build in a container: `docker run --rm -v "$PWD":/w -w /w node:16 sh -c 'npm i --no-save --no-package-lock grunt@0.4.5 grunt-cli@1 grunt-contrib-concat@^0.5.1 grunt-contrib-uglify@^0.8.0 && npx grunt concat uglify'`.
 - There are no tests; `npm test` only exits with an error. Verify by loading the app in a browser.
 
 ## Conventions that differ from defaults

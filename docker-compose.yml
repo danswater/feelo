@@ -5,6 +5,8 @@ services:
       - "8080:80"
     volumes:
       - .:/var/www/html
+      # Seed images, at the storage paths docker/db/seed-data.sql records.
+      - ./docker/seed/media:/var/www/html/services/public/seed
     environment:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
@@ -29,6 +31,7 @@ services:
       - ./docker/db/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
       - ./services/application/modules:/seed/modules:ro
       - ./docker/db/app-schema.sql:/seed/app-schema.sql:ro
+      - ./docker/db/seed-data.sql:/seed/seed-data.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
       interval: 5s
