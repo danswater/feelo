@@ -33,11 +33,12 @@ All checks ran against a fresh volume (`docker compose down -v && docker compose
 | INV-1 | settings/database.php, Api/Library/Db.php | `git grep -nE "db_(pass\|user)\s*=\s*'"` in Api | none |
 | INV-2 | all touched files | `git grep` for the known passwords in touched files | none |
 | INV-3 | index.php:19, proxy.php:89 | `git grep SERVER_ADDR -- index.php proxy.php` | none |
-| INV-4 (amended) | — | `git diff --stat master` | only allowed paths; core modules untouched; `app/` changes limited to the REQ-14 files |
+| INV-4 (amended) | — | `git diff --stat master` | only allowed paths; core modules untouched; `app/` changes limited to the REQ-14 and REQ-16 files |
 | REQ-13 | docker/seed/gen_seed_data.py, docker/db/seed-data.sql, docker/db/init.sh:50 | fresh volume; SQL checks; `POST api/follow` as maya → omar; `api-2/comment createComment` reply as leo to comment 1 | users 1,3–8; 8 allow rows each; follow `is_followed:1, pending_approval:0`; reply at lt 2/rt 3, 0 cross-post nested nodes; 18 `NULL` + 18 `original` post files; api-2 featured ids = admin-liked posts (1,2,4,6,9,12,15,18) |
 | REQ-14 | app/filters/ImagePathFilter.js, app/build/yamba.min.js | `curl /services/public/seed/posts/post-01.jpg`; activity feed | 200 image/jpeg; feed returns `public/seed/posts/...` paths; bundle has no `yamba.rocks` (review) |
+| REQ-16 | app/services/BaseServices.js (`_isTokenRejected`, `_request`), app/build/yamba.min.js | headless Chromium (playwright on the compose network): log in as maya, `DELETE FROM engine4_api_auth`, reload | before: 145+ looping `api/activityfeed` calls, empty page; after: 3 calls, `USER` cookie removed, login page shown, re-login shows 10 feed items; bundle diff = only this change |
 | REQ-15 | docker-compose.yml:5-12, docker/web/entrypoint.sh:7-8 | `docker compose ps`; curl LAN IP:8080; `api-2/project delete` of post 18 | `127.0.0.1:8080->80/tcp`; LAN refused; tracked `post-18.jpg` kept, mode 644, `git status docker/seed/media` clean |
-| Browser check | — | — | NOT VERIFIED: no browser tools in this session; the user will check manually |
+| Browser check | — | headless Chromium (playwright) | login → `#!/main/activity-feed` renders posts, images, avatars, likes, comments |
 
 Rulings:
 - `Ruling: remove hard-coded "yambai." schema prefixes from live raw-SQL queries - otherwise those queries ignore DB_NAME - cost if wrong: none locally; prod used the yambai schema as the connection default anyway.`
@@ -47,7 +48,7 @@ Rulings:
 
 Spec amendment (user-approved): REQ-05/06 changed from importing `wazzup2day.sql` (truncated) to a clean schema plus a seeded login.
 
-Spec amendment (user-approved, 2026-12-27): INV-4 allows the REQ-14 frontend change; REQ-13–15 added for the demo seed, host-relative images, and the code-review fixes.
+Spec amendment (user-approved, 2026-12-27): INV-4 allows the REQ-14 and REQ-16 frontend changes; REQ-13–16 added for the demo seed, host-relative images, and the code-review fixes.
 
 - `Ruling: add engine4_api_pushnotifications to docker/db/app-schema.sql - a direct follow (reachable once seeded users are public) fails without it - cost if wrong: column types differ from prod (inferred from Api/Model/DbTable/PushNotifications.php).`
 
