@@ -111,7 +111,7 @@ class Api_CommentController extends Zend_Rest_Controller {
 		$project_id = $this->_getParam('project_id',null);
 		
 		// Fetch comment count
-		$statement_fetch_comment_count = "Select count(*) as count from yambai.engine4_whcomments_comments where deleted=0 AND resource_id = ".$project_id;
+		$statement_fetch_comment_count = "Select count(*) as count from engine4_whcomments_comments where deleted=0 AND resource_id = ".$project_id;
 		$result_fetch_comment_count = mysql_query ( $statement_fetch_comment_count ) or die ( "Error on fetch_comment_count: " . mysql_error () );
 		while($comment_count = mysql_fetch_assoc($result_fetch_comment_count)){
 			$c_count = $comment_count['count'];
@@ -125,7 +125,7 @@ class Api_CommentController extends Zend_Rest_Controller {
 						body,
 						creation_date,
 								deleted
-								FROM yambai.engine4_whcomments_comments
+								FROM engine4_whcomments_comments
 								WHERE deleted=0 AND resource_id = " . $project_id ." ORDER BY creation_date DESC LIMIT 10 OFFSET ".$offset."0";
 		
 		$result_fetch_project_comments = mysql_query ( $statement_fetch_project_comments ) or die ( "Invalid Query 2: " . mysql_error () );
@@ -374,15 +374,7 @@ class Api_CommentController extends Zend_Rest_Controller {
 	}
 	
 	private function requireOnce(){
-		$db_host = 'localhost';
-		$db_user = 'root';
-		$db_pass = '15under15';
-		$db_schema = 'yambai';
-		
-		// Create connection
-		$con = mysql_connect($db_host,$db_user,$db_pass);
-		
-		$conn = mysql_select_db($db_schema, $con);
+		$con = Api_Library_Db::connect();
 		
 		// Check connection
 		if (mysqli_connect_errno($con)){

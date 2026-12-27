@@ -79,15 +79,7 @@ class Api_UserprofilepostsController extends Zend_Rest_Controller {
 	
 	private function fetchOtherUserFeed($user){
 		
-		$db_host = 'localhost';
-		$db_user = 'root';
-		$db_pass = '15under15';
-		$db_schema = 'yambai';
-		
-		// Create connection
-		$con = mysql_connect($db_host,$db_user,$db_pass);
-		
-		$conn = mysql_select_db($db_schema, $con);
+		$con = Api_Library_Db::connect();
 		
 		// Check connection
 		if (mysqli_connect_errno($con)){
@@ -99,7 +91,7 @@ class Api_UserprofilepostsController extends Zend_Rest_Controller {
 		$offset = $this->_getParam('offset');
 		
 		$statement_fetch_user_projects="SELECT whmp.*
-								FROM yambai.engine4_whmedia_projects whmp
+								FROM engine4_whmedia_projects whmp
 								WHERE whmp.user_id = ".$user_id." 
 								ORDER BY whmp.creation_date DESC
 								LIMIT 10 OFFSET ".$offset."0";

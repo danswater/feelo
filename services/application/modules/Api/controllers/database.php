@@ -1,14 +1,6 @@
 <?php
 
-$db_host = 'localhost';
-$db_user = 'wazzup';
-$db_pass = 'wpk8xndzawae+';
-$db_schema = 'wazzup';
-
-// Create connection
-$con = mysql_connect($db_host,$db_user,$db_pass);
-
-$conn = mysql_select_db($db_schema, $con);
+$con = Api_Library_Db::connect();
 
 // Check connection
 if (mysqli_connect_errno($con)){

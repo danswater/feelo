@@ -16,8 +16,7 @@
 		<?php require_once "includes/fonts.php"; ?>
 		<?php require_once "includes/css.php"; ?>
 		<?php
-			$baseName = '/feelo/proxy.php?url=';
-			$serviceUrl = 'http://' . $_SERVER[ 'SERVER_ADDR' ] . $baseName;
+			$serviceUrl = '/proxy.php?url=';
 		?>
 		<script type="text/javascript">
 			var services_url = '<?php echo $serviceUrl; ?>';

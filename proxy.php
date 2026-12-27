@@ -86,8 +86,7 @@ class Proxy extends Request{
 }
 
 
-$baseName = '/services/';
-$proxyUrl = 'http://' . $_SERVER[ 'SERVER_ADDR' ] . $baseName;
+$proxyUrl = getenv( 'BACKEND_URL' ) ?: 'http://localhost/services/';
 $proxyServer = new Proxy( $proxyUrl );
 $result = array();
 switch ( strtolower( $_SERVER[ "REQUEST_METHOD"] ) ) {

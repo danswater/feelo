@@ -71,15 +71,7 @@ class Api_LikeController extends Zend_Rest_Controller {
 		
 	}
 	private function fetchLikes($user) {
-		$db_host = 'localhost';
-		$db_user = 'root';
-		$db_pass = '15under15';
-		$db_schema = 'yambai';
-		
-		// Create connection
-		$con = mysql_connect ( $db_host, $db_user, $db_pass );
-		
-		$conn = mysql_select_db ( $db_schema, $con );
+		$con = Api_Library_Db::connect();
 		
 		// Check connection
 		if (mysqli_connect_errno ( $con )) {
